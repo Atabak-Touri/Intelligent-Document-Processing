@@ -32,6 +32,7 @@ class PdfExtractorTests(unittest.TestCase):
     def test_extraction_error_propagates_and_document_closes(self) -> None:
         class FailingDocument:
             closed = False
+            metadata = {}
 
             def __enter__(self):
                 return self
