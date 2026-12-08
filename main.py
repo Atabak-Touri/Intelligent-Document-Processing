@@ -14,21 +14,35 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Call the extraction function
-    extracted_pages: dict[int, str] = extract_pdf(str(input_pdf))
+    extraction = extract_pdf(str(input_pdf))
 
-    # 2. Print filename and page count
+    # 2. Print filename, metadata, and page count
     print(f"Filename: {input_pdf.name}")
-    print(f"Page count: {len(extracted_pages)}\n")
+    print("Metadata:")
+    for key, value in extraction["metadata"].items():
+        print(f"  {key}: {value}")
+    print(f"Page count: {extraction['page_count']}\n")
 
     # 3. Print each page and build output text
-    output_lines: list[str] = []
-    for page_num, text in extracted_pages.items():
+    output_lines = ["Metadata:"]
+    output_lines.extend(
+        f"{key}: {value}" for key, value in extraction["metadata"].items()
+    )
+    output_lines.append(f"Page count: {extraction['page_count']}")
+    output_lines.append("")
+
+    for page in extraction["pages"]:
+        page_num = page["page_number"]
+        text = page["text"]
         header = f"--- Page {page_num} ---"
         print(header)
         print(text)
 
         output_lines.append(header)
         output_lines.append(text)
+
+    if extraction["pages_without_text"]:
+        print(f"Pages without extractable text: {extraction['pages_without_text']}")
 
     # 4. Save extracted content to data/output/<filename>.txt
     output_txt = output_dir / f"{input_pdf.stem}.txt"
