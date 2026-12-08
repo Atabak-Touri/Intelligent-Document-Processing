@@ -1,6 +1,6 @@
 import pymupdf
 
-def extract_text_from_pdf(
+def extract_pdf(
     pdf_path: str = "/Users/apple/Intelligent-Document-Processing/data/input/Invoice_INV-2026-001.pdf",
 ) -> dict:
     """
@@ -24,5 +24,3 @@ def extract_text_from_pdf(
         print(f"An error occurred while extracting text from the PDF: {e}")
     
     return text_data
-
-print(extract_text_from_pdf())
