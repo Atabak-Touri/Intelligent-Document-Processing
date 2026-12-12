@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -12,14 +13,15 @@ from document_processing import pdf_extractor
 
 class PdfExtractorTests(unittest.TestCase):
     def test_extract_pdf_returns_metadata_and_page_text(self) -> None:
-        pdf_path = (
-            Path(__file__).resolve().parents[1]
-            / "data"
-            / "input"
-            / "Invoice_INV-2026-001.pdf"
-        )
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            pdf_path = Path(temporary_directory) / "invoice.pdf"
+            with pymupdf.open() as document:
+                for text in ("First page", "Second page"):
+                    page = document.new_page()
+                    page.insert_text((72, 72), text)
+                document.save(str(pdf_path))
 
-        result = pdf_extractor.extract_pdf(str(pdf_path))
+            result = pdf_extractor.extract_pdf(str(pdf_path))
 
         self.assertIsInstance(result["metadata"], dict)
         self.assertEqual(result["page_count"], 2)
@@ -27,7 +29,10 @@ class PdfExtractorTests(unittest.TestCase):
             [page["page_number"] for page in result["pages"]],
             [1, 2],
         )
-        self.assertTrue(all(isinstance(page["text"], str) for page in result["pages"]))
+        self.assertEqual(
+            [page["text"].strip() for page in result["pages"]],
+            ["First page", "Second page"],
+        )
 
     def test_extraction_error_propagates_and_document_closes(self) -> None:
         class FailingDocument:
