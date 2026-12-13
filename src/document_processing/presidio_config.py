@@ -36,6 +36,7 @@ from presidio_analyzer.nlp_engine import NlpEngineProvider
 from custom_recognizer import (
     create_invoice_recognizers,
 )
+from custom_projectrecognizer import create_project_code_recognizers
 
 
 def create_analyzer() -> AnalyzerEngine:
@@ -59,6 +60,8 @@ def create_analyzer() -> AnalyzerEngine:
     )
 
     for recognizer in create_invoice_recognizers():
+        analyzer.registry.add_recognizer(recognizer)
+    for recognizer in create_project_code_recognizers():
         analyzer.registry.add_recognizer(recognizer)
 
     return analyzer
