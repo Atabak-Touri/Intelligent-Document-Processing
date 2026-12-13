@@ -1,26 +1,49 @@
+from typing import Any, TypedDict
+
 import pymupdf
 
-def extract_pdf(
-    pdf_path: str = "/Users/apple/Intelligent-Document-Processing/data/input/Invoice_INV-2026-001.pdf",
-) -> dict:
+
+class ExtractedPage(TypedDict):
+    page_number: int
+    text: str
+
+
+class PdfExtraction(TypedDict):
+    metadata: dict[str, Any]
+    page_count: int
+    pages: list[ExtractedPage]
+    pages_without_text: list[int]
+
+
+def extract_pdf(pdf_path: str) -> PdfExtraction:
     """
-    Extracts text from a PDF file using PyMuPDF.
+    Extract metadata and page-level text from a PDF.
 
     Args:
-        pdf_path (str): The path to the PDF file.
+        pdf_path: Path to the PDF file.
+
+    Returns:
+        Metadata, total page count, extracted page text, and pages without text.
+
+    Raises:
+        Any exception raised while opening or extracting from the PDF.
     """
-    text_data = {}
-    try:
-        # Open the PDF file
-        pdf_document = pymupdf.open(pdf_path)
-        
-        # Iterate through each page and extract text
-        for page_number in range(len(pdf_document)):
-            page = pdf_document[page_number]
-            text_data[page_number + 1] = page.get_text()
-        
-        pdf_document.close()
-    except Exception as e:
-        print(f"An error occurred while extracting text from the PDF: {e}")
-    
-    return text_data
+    with pymupdf.open(pdf_path) as pdf_document:
+        pages: list[ExtractedPage] = []
+        pages_without_text: list[int] = []
+
+        for page_index in range(len(pdf_document)):
+            page_number = page_index + 1
+            text = pdf_document[page_index].get_text()
+            pages.append({"page_number": page_number, "text": text})
+            if not text.strip():
+                pages_without_text.append(page_number)
+
+        result: PdfExtraction = {
+            "metadata": pdf_document.metadata,
+            "page_count": len(pdf_document),
+            "pages": pages,
+            "pages_without_text": pages_without_text,
+        }
+
+    return result

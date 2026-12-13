@@ -20,7 +20,8 @@ Week 1 - PDF Text Extraction
 - PDF opening
 - Metadata extraction
 - Page-level text extraction
-- Extraction status reporting
+- Structured results with page count and pages without extractable text
+- Extraction failures raise errors and opened PDFs are closed safely
 
 ## Installation
 
