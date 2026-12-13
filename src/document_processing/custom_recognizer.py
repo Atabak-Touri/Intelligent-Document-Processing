@@ -3,7 +3,7 @@ from presidio_analyzer import Pattern, PatternRecognizer
 
 def create_invoice_recognizers():
 
-    english_recognizer = PatternRecognizer(
+    english_recognizer = PatternRecognizer( #what type of info the pattern identifies, in this case invoice number
         supported_entity="INVOICE_NUMBER",
         patterns=[
             Pattern(

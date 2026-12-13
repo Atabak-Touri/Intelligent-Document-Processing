@@ -34,7 +34,7 @@ from presidio_analyzer import AnalyzerEngine
 from presidio_analyzer.nlp_engine import NlpEngineProvider
 
 from custom_recognizer import (
-    create_invoice_recognizer,
+    create_invoice_recognizers,
 )
 
 
@@ -58,7 +58,7 @@ def create_analyzer() -> AnalyzerEngine:
         supported_languages=["en", "de"],
     )
 
-    for recognizer in create_invoice_recognizer():
+    for recognizer in create_invoice_recognizers():
         analyzer.registry.add_recognizer(recognizer)
 
     return analyzer
