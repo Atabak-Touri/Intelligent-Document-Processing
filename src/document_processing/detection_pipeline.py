@@ -1,5 +1,5 @@
 from presidio_analyzer import AnalyzerEngine
-from detection_models import(
+from .detection_models import (
     DataCategory,
     DetectionResult,
 )
@@ -57,5 +57,50 @@ def detect_sensitive_information(
 
         detection_results.append(detection)
 
-    return detection_results
+    return resolve_detection_overlaps(detection_results)
 
+
+def resolve_detection_overlaps(
+    detections: list[DetectionResult],
+) -> list[DetectionResult]:
+
+    filtered_detections = []
+
+    emails = [
+        item for item in detections
+        if item.entity_type == "EMAIL_ADDRESS"
+    ]
+
+    specific_entities = [
+        item for item in detections
+        if item.entity_type in {"PROJECT_CODE", "EMAIL_ADDRESS"}
+    ]
+
+    for detection in detections:
+
+        # Rule 1: Suppress URL fragments inside email addresses.
+        if detection.entity_type == "URL":
+            is_inside_email = any(
+                email.start <= detection.start
+                and detection.end <= email.end
+                for email in emails
+            )
+
+            if is_inside_email:
+                continue
+
+        # Rule 2: Suppress generic ORGANIZATION detections
+        # when a more specific entity has exactly the same span.
+        if detection.entity_type == "ORGANIZATION":
+            has_specific_match = any(
+                item.start == detection.start
+                and item.end == detection.end
+                for item in specific_entities
+            )
+
+            if has_specific_match:
+                continue
+
+        filtered_detections.append(detection)
+
+    return filtered_detections
