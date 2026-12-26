@@ -1,3 +1,12 @@
+import sys
+from pathlib import Path
+
+project_root = Path(__file__).resolve().parents[2]
+for import_root in (project_root / "src", project_root):
+    if (import_root / "document_processing").is_dir():
+        sys.path.insert(0, str(import_root))
+        break
+
 from document_processing.detection_models import DataCategory, DetectionResult
 from document_processing.detection_pipeline import resolve_detection_overlaps
 
